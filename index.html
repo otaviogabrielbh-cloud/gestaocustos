@@ -8058,14 +8058,15 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                 const varTotal = c.realizado - c.orcado;
                 let status = "CONFORME";
 
-                // REGRA: Sempre que existir uma justificativa, NÃO deve ser colocado como NÃO CONFORME, e sim JUSTIFICADO.
+                // REGRA: Se houver qualquer conta estourada (>10% tolerância) sem justificativa, o centro é NÃO CONFORME.
+                // Só fica JUSTIFICADO quando todas as contas estouradas estiverem justificadas (ou houver justificativa sem estouro pendente).
                 const temJustificativa = c.justificativas.length > 0;
-                if (temJustificativa) {
-                    status = "NAO_CONFORME_JUSTIFICADO";
-                    just++;
-                } else if (c.qtdEstouros > 0) {
+                if (c.qtdEstourosSemJust > 0) {
                     status = "NAO_CONFORME";
                     nconf++;
+                } else if (c.qtdEstouros > 0 || temJustificativa) {
+                    status = "NAO_CONFORME_JUSTIFICADO";
+                    just++;
                 } else {
                     status = "CONFORME";
                     conf++;
@@ -8372,10 +8373,17 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                 let textoCelulaJust = item.justificativa;
 
                 if (item.status === "NAO_CONFORME") {
+                    const qtdSem = (item.contasSemJust && item.contasSemJust.length) || item.qtdEstourosSemJust || 0;
                     titleBadge = (item.contasSemJust && item.contasSemJust.length > 0)
                         ? `Estouro sem justificativa na(s) conta(s): ${item.contasSemJust.join(', ')}`
                         : `Estouro de orçamento sem justificativa registrada.`;
-                    textoCelulaJust = `<span class="text-rose-600 font-semibold">⚠️ Sem justificativa registrada</span>`;
+                    if (qtdSem > 0 && item.justificativa && item.justificativa !== '-') {
+                        textoCelulaJust = `<span class="text-rose-600 font-semibold">⚠️ ${qtdSem} conta(s) sem justificativa</span> <span class="text-[11px] text-slate-500">(${escH(item.contasSemJust.slice(0, 3).join(', '))}${item.contasSemJust.length > 3 ? '...' : ''})</span>`;
+                    } else if (qtdSem > 0) {
+                        textoCelulaJust = `<span class="text-rose-600 font-semibold">⚠️ Sem justificativa (${qtdSem} conta${qtdSem > 1 ? 's' : ''})</span>`;
+                    } else {
+                        textoCelulaJust = `<span class="text-rose-600 font-semibold">⚠️ Sem justificativa registrada</span>`;
+                    }
                     titleJust = titleBadge;
                 } else if (item.status === "NAO_CONFORME_JUSTIFICADO") {
                     titleBadge = `Centro com justificativa registrada pelo gestor.`;
@@ -9985,10 +9993,10 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                 const varTotal = c.realizado - c.orcado;
                 const temJustificativa = c.justificativas.length > 0 || verificarSeCentroJaJustificou(comp, c.centro);
                 let status = 'CONFORME';
-                if (temJustificativa) {
-                    status = 'NAO_CONFORME_JUSTIFICADO';
-                } else if (c.qtdEstouros > 0) {
+                if (c.qtdEstourosSemJust > 0) {
                     status = 'NAO_CONFORME';
+                } else if (c.qtdEstouros > 0 || temJustificativa) {
+                    status = 'NAO_CONFORME_JUSTIFICADO';
                 } else {
                     status = 'CONFORME';
                 }
@@ -10034,7 +10042,7 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
         }
 
         function calcularDiagnosticoMarcosEnvio(item) {
-            const jaJustificouMes = item.statusMes === 'NAO_CONFORME_JUSTIFICADO' || verificarSeCentroJaJustificou(item.competencia, item.centro);
+            const jaJustificouMes = item.statusMes === 'NAO_CONFORME_JUSTIFICADO' || (item.statusMes !== 'NAO_CONFORME' && verificarSeCentroJaJustificou(item.competencia, item.centro));
             const analiseConcluida = Boolean(item.analiseRealizada || item.dataAnaliseRealizada || jaJustificouMes);
 
             const marco1Efetivo = item.marco1Data || item.dataHora || null;
@@ -11995,12 +12003,38 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             clone.className = 'p-6 space-y-4';
             const notif = clone.querySelector('#modalNotificar'); if (notif) notif.remove();
             const filtros = clone.querySelector('#modalFiltrosNatureza'); if (filtros && filtros.parentElement) filtros.parentElement.remove();
+
+            // Converte <input> em <span> no clone para o html2canvas renderizar todos os valores e descrições completos
+            const origInputs = origem.querySelectorAll('input');
+            const cloneInputs = clone.querySelectorAll('input');
+            cloneInputs.forEach((inp, idx) => {
+                const val = origInputs[idx] ? origInputs[idx].value : inp.value;
+                const campo = inp.dataset ? inp.dataset.campo : '';
+                const span = document.createElement('span');
+                span.className = inp.className.replace(/\binput-edicao-celula\b/g, '').trim();
+                if (campo === 'descricao' || campo === 'justificativa') {
+                    span.style.cssText = 'display:block;white-space:normal;word-break:break-word;';
+                } else {
+                    span.style.cssText = 'display:inline-block;white-space:nowrap;';
+                }
+                if (!val && campo === 'justificativa') {
+                    span.textContent = '-';
+                    span.classList.add('text-slate-400');
+                } else {
+                    span.textContent = val || '';
+                }
+                inp.replaceWith(span);
+            });
+            clone.querySelectorAll('.overflow-x-auto').forEach(el => {
+                el.classList.remove('overflow-x-auto');
+            });
+
             const titulo = document.createElement('div');
             titulo.className = 'pb-2 border-b border-slate-200';
             titulo.innerHTML = `<div class="text-base font-bold text-slate-900">Detalhamento: ${escH(centro)}</div><div class="text-xs text-slate-500">HMDCC - Gestão de Custos${competenciaAtual ? ' | Competência ' + escH(competenciaAtual) : ''}</div>`;
             clone.insertBefore(titulo, clone.firstChild);
             const wrap = document.createElement('div');
-            wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:980px;background:#fff;';
+            wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:1280px;background:#fff;';
             wrap.appendChild(clone);
             document.body.appendChild(wrap);
             try {
@@ -14506,7 +14540,7 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                 const agrup = {};
                 filtrados.forEach(item => {
                     if (!agrup[item.centro]) {
-                        agrup[item.centro] = { orcado: 0, realizado: 0, justificativas: [], qtdEstouros: 0 };
+                        agrup[item.centro] = { orcado: 0, realizado: 0, justificativas: [], qtdEstouros: 0, qtdEstourosSemJust: 0 };
                     }
                     agrup[item.centro].orcado += item.orcado;
                     agrup[item.centro].realizado += item.realizado;
@@ -14514,6 +14548,7 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                     if (temJust) agrup[item.centro].justificativas.push(item.justificativa);
                     if (contaEstourouAlemTolerancia(item.orcado, item.realizado)) {
                         agrup[item.centro].qtdEstouros++;
+                        if (!temJust) agrup[item.centro].qtdEstourosSemJust++;
                     }
                 });
 
@@ -14522,13 +14557,13 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                     const item = agrup[cName];
                     const temJ = item.justificativas.length > 0;
                     let st = "CONFORME";
-                    // Mesma regra da Justificativa Gestor (com tolerância de 10% por conta)
-                    if (temJ) {
-                        st = "NAO_CONFORME_JUSTIFICADO";
-                        njCount++;
-                    } else if (item.qtdEstouros > 0) {
+                    // Mesma regra da Justificativa Gestor (com tolerância de 10% por conta; qualquer conta estourada sem justificativa torna o centro NÃO CONFORME)
+                    if (item.qtdEstourosSemJust > 0) {
                         st = "NAO_CONFORME";
                         nCount++;
+                    } else if (item.qtdEstouros > 0 || temJ) {
+                        st = "NAO_CONFORME_JUSTIFICADO";
+                        njCount++;
                     } else {
                         st = "CONFORME";
                         cCount++;
