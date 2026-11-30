@@ -610,6 +610,13 @@
                             <i class="fa-solid fa-sitemap text-base w-5 text-center flex-shrink-0"></i>
                             <span class="sidebar-text-label truncate">5 - Centros de Resultado</span>
                         </button>
+
+                        <button id="tabCentrosResultadoMeses"
+                            title="6 - Centros de Resultado Meses (Juntar múltiplos meses para análise consolidada)"
+                            class="w-full px-3.5 py-2.5 text-xs font-semibold rounded text-teal-950 hover:text-white hover:bg-[#008f7e] transition-all flex items-center gap-3 text-left">
+                            <i class="fa-solid fa-calendar-week text-base w-5 text-center flex-shrink-0"></i>
+                            <span class="sidebar-text-label truncate">6 - Centros de Resultado Meses</span>
+                        </button>
                     </nav>
                 </div>
 
@@ -3015,6 +3022,115 @@
                 </div>
             </div>
 
+            <!-- =================================================================== -->
+            <!-- MÓDULO 6: CENTROS DE RESULTADO MESES (SOMA DE MÚLTIPLOS MESES)       -->
+            <!-- =================================================================== -->
+            <div id="moduloCentrosResultadoMeses" class="hidden space-y-6">
+                <!-- Cabeçalho do Módulo -->
+                <div class="bg-gradient-to-r from-[#003A66] via-[#005082] to-[#05604e] p-5 rounded-2xl text-white shadow flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="p-3 bg-white/15 text-teal-200 border border-white/20 rounded-xl">
+                            <i class="fa-solid fa-calendar-week text-2xl"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="font-bold text-base md:text-lg">6 - Centros de Resultado Meses</h2>
+                                <span id="badgeMesesCRM" class="px-3 py-0.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950 shadow-xs flex items-center gap-1.5">
+                                    <i class="fa-solid fa-layer-group"></i> 0 mês(es) selecionado(s)
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-200 mt-0.5">Junte vários meses salvos para analisar o resultado consolidado por Centro de Resultado, Gestor ou Centro de Custo.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportarCentrosResultadoMesesExcel()"
+                            class="px-3.5 py-2 text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-xl shadow-sm transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-file-excel text-emerald-300"></i> Exportar Excel (.xlsx)
+                        </button>
+                        <button type="button" onclick="abrirModalGrupoCentroResultado()"
+                            class="px-4 py-2 text-xs font-extrabold bg-[#00ab97] hover:bg-[#008f7e] text-white rounded-xl shadow-md transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-folder-plus"></i> Novo Centro de Resultado
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel: Juntar Meses para Análise -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                                <i class="fa-solid fa-calendar-plus text-[#00ab97]"></i> Juntar Meses para Análise Consolidada
+                            </h3>
+                            <p id="crmResumoMesesTexto" class="text-[11px] text-slate-500 mt-0.5">Clique nos meses abaixo para somar os valores orçados e realizados.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="selecionarTodosMesesCRM(true)"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-check-double mr-1"></i>Selecionar Todos
+                            </button>
+                            <button type="button" onclick="selecionarTodosMesesCRM(false)"
+                                class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-200 transition-colors cursor-pointer">
+                                <i class="fa-solid fa-eraser mr-1"></i>Limpar
+                            </button>
+                        </div>
+                    </div>
+                    <div id="crmListaMesesPills" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- Barra de Alternância de Visão e Busca -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                    <div class="inline-flex flex-wrap rounded-xl bg-slate-100 p-1 border border-slate-200 gap-1">
+                        <button type="button" id="btnVisaoCRM_GRUPOS" onclick="alternarVisaoCentrosResultadoMeses('GRUPOS')"
+                            class="px-3.5 py-2 rounded-lg text-xs font-bold bg-[#05604e] text-white shadow-xs transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-layer-group"></i> Grupos Personalizados
+                        </button>
+                        <button type="button" id="btnVisaoCRM_GESTORES" onclick="alternarVisaoCentrosResultadoMeses('GESTORES')"
+                            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-user-tie"></i> Visão por Gestor
+                        </button>
+                        <button type="button" id="btnVisaoCRM_CENTROS" onclick="alternarVisaoCentrosResultadoMeses('CENTROS')"
+                            class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white transition-all flex items-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-hospital-user"></i> Por Centro de Custo
+                        </button>
+                    </div>
+
+                    <div class="relative w-full lg:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        <input type="text" id="inputBuscaCentrosResultadoMeses" oninput="renderizarCentrosResultadoMeses()"
+                            placeholder="Buscar grupo, gestor ou centro de custo..."
+                            class="w-full pl-8 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-[#00ab97]">
+                    </div>
+                </div>
+
+                <!-- 4 Cards de Resumo da Visão Consolidada -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Itens Consolidados</span>
+                        <div id="crmResumoQtd" class="text-2xl font-extrabold text-slate-800 mt-1">0</div>
+                        <span id="crmResumoSubQtd" class="text-[11px] text-slate-400">Grupos exibidos</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Orçado Consolidado</span>
+                        <div id="crmResumoOrcado" class="text-2xl font-extrabold text-slate-800 mt-1">R$ 0,00</div>
+                        <span class="text-[11px] text-slate-400">Soma dos meses selecionados</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Realizado Consolidado</span>
+                        <div id="crmResumoRealizado" class="text-2xl font-extrabold text-slate-800 mt-1">R$ 0,00</div>
+                        <span class="text-[11px] text-slate-400">Soma realizada no período</span>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Diferença / Desvio</span>
+                        <div id="crmResumoVariacao" class="text-2xl font-extrabold text-slate-800 mt-1">R$ 0,00</div>
+                        <span id="crmResumoPerc" class="text-[11px] font-semibold text-slate-500">0,0% do orçado</span>
+                    </div>
+                </div>
+
+                <!-- Grid de Cards dos Centros de Resultado (Meses Somados) -->
+                <div id="gridCentrosResultadoMeses" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                </div>
+            </div>
+
             <!-- RODAPÉ INSTITUCIONAL HMDCC -->
             <footer class="mt-8 border-t border-[#DCE3E8] bg-[#003A66] text-white py-6 px-6 rounded-t-xl shadow-inner">
                 <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
@@ -3177,6 +3293,29 @@
                     <div class="bg-white p-3.5 rounded-xl border border-slate-200">
                         <span class="text-[10px] font-bold text-slate-500 uppercase">Consumo / Desvio (%)</span>
                         <div id="detCRPerc" class="text-lg font-extrabold text-slate-800 mt-1">0,0%</div>
+                    </div>
+                </div>
+
+                <div id="detCRMesesBreakdown" class="hidden bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+                    <div class="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                        <h4 class="font-extrabold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-days text-[#00ab97]"></i> Evolução por Mês Selecionado
+                        </h4>
+                        <span id="detCRQtdMeses" class="text-[11px] font-semibold text-slate-500">0 mês(es)</span>
+                    </div>
+                    <div class="overflow-x-auto max-h-60">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-700 text-white font-bold uppercase text-[10px] sticky top-0">
+                                <tr>
+                                    <th class="p-2.5">Mês / Competência</th>
+                                    <th class="p-2.5 text-right">Orçado (R$)</th>
+                                    <th class="p-2.5 text-right">Realizado (R$)</th>
+                                    <th class="p-2.5 text-right">Diferença (R$)</th>
+                                    <th class="p-2.5 text-right">Consumo (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDetalheCRMeses" class="divide-y divide-slate-100"></tbody>
+                        </table>
                     </div>
                 </div>
 
@@ -4148,7 +4287,30 @@
                         </span>
                     </div>
 
-                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+                    <div id="detCRMesesBreakdown" class="hidden bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+                    <div class="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                        <h4 class="font-extrabold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-days text-[#00ab97]"></i> Evolução por Mês Selecionado
+                        </h4>
+                        <span id="detCRQtdMeses" class="text-[11px] font-semibold text-slate-500">0 mês(es)</span>
+                    </div>
+                    <div class="overflow-x-auto max-h-60">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-700 text-white font-bold uppercase text-[10px] sticky top-0">
+                                <tr>
+                                    <th class="p-2.5">Mês / Competência</th>
+                                    <th class="p-2.5 text-right">Orçado (R$)</th>
+                                    <th class="p-2.5 text-right">Realizado (R$)</th>
+                                    <th class="p-2.5 text-right">Diferença (R$)</th>
+                                    <th class="p-2.5 text-right">Consumo (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDetalheCRMeses" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
                         <div class="overflow-x-auto max-h-[44vh]">
                             <table class="w-full text-left border-collapse">
                                 <thead class="bg-slate-100 text-slate-600 font-semibold uppercase text-[10px] tracking-wider sticky top-0 z-10 border-b border-slate-200">
@@ -4394,6 +4556,29 @@
                 </div>
 
                 <!-- Tabela de Registros de Auditoria e Marcos -->
+                <div id="detCRMesesBreakdown" class="hidden bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
+                    <div class="p-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                        <h4 class="font-extrabold text-slate-800 text-xs uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-calendar-days text-[#00ab97]"></i> Evolução por Mês Selecionado
+                        </h4>
+                        <span id="detCRQtdMeses" class="text-[11px] font-semibold text-slate-500">0 mês(es)</span>
+                    </div>
+                    <div class="overflow-x-auto max-h-60">
+                        <table class="w-full text-left text-xs border-collapse">
+                            <thead class="bg-slate-700 text-white font-bold uppercase text-[10px] sticky top-0">
+                                <tr>
+                                    <th class="p-2.5">Mês / Competência</th>
+                                    <th class="p-2.5 text-right">Orçado (R$)</th>
+                                    <th class="p-2.5 text-right">Realizado (R$)</th>
+                                    <th class="p-2.5 text-right">Diferença (R$)</th>
+                                    <th class="p-2.5 text-right">Consumo (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyDetalheCRMeses" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
                     <div class="overflow-x-auto max-h-[48vh]">
                         <table class="w-full text-left border-collapse">
@@ -5256,6 +5441,8 @@
             if (tabEficAnual) tabEficAnual.className = "flex-1 min-w-0 px-3.5 py-2.5 text-xs font-semibold rounded text-teal-950 hover:text-white hover:bg-[#008f7e] transition-all flex items-center gap-3 text-left";
             const tabCR = document.getElementById('tabCentrosResultado');
             if (tabCR) tabCR.className = inativoClass;
+            const tabCRM = document.getElementById('tabCentrosResultadoMeses');
+            if (tabCRM) tabCRM.className = inativoClass;
 
             document.getElementById('moduloMensal').classList.add('hidden');
             document.getElementById('moduloJustificativa').classList.add('hidden');
@@ -5269,6 +5456,8 @@
             if (modEficAnual) modEficAnual.classList.add('hidden');
             const modCR = document.getElementById('moduloCentrosResultado');
             if (modCR) modCR.classList.add('hidden');
+            const modCRM = document.getElementById('moduloCentrosResultadoMeses');
+            if (modCRM) modCRM.classList.add('hidden');
         }
 
         const ativoClass = "w-full px-3.5 py-2.5 text-xs font-semibold rounded bg-[#05604e] text-white shadow transition-all flex items-center gap-3 text-left";
@@ -5376,6 +5565,18 @@
                 if (document.getElementById('bannerAguardandoMes')) document.getElementById('bannerAguardandoMes').classList.add('hidden');
                 document.getElementById('moduloCentrosResultado').classList.remove('hidden');
                 renderizarCentrosResultado();
+            });
+        }
+
+        const tabCRMBtn = document.getElementById('tabCentrosResultadoMeses');
+        if (tabCRMBtn) {
+            tabCRMBtn.addEventListener('click', () => {
+                resetMenuButtons();
+                tabCRMBtn.className = ativoClass;
+                atualizarCorFundoMain('centros_resultado_meses');
+                if (document.getElementById('bannerAguardandoMes')) document.getElementById('bannerAguardandoMes').classList.add('hidden');
+                document.getElementById('moduloCentrosResultadoMeses').classList.remove('hidden');
+                abrirModuloCentrosResultadoMeses();
             });
         }
 
@@ -7037,10 +7238,15 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             const tabJustEl = document.getElementById('tabJustificativa');
             const tabEficEl = document.getElementById('tabEficiencia');
             const tabCREl = document.getElementById('tabCentrosResultado');
+            const tabCRMEl = document.getElementById('tabCentrosResultadoMeses');
             const tabAnualEl = document.getElementById('tabAnual');
             const tabCompOrcEl = document.getElementById('tabComparativaOrcamentaria');
 
-            if (tabCREl && tabCREl.classList.contains('bg-[#05604e]')) {
+            if (tabCRMEl && tabCRMEl.classList.contains('bg-[#05604e]')) {
+                atualizarCorFundoMain('centros_resultado_meses');
+                document.getElementById('moduloCentrosResultadoMeses').classList.remove('hidden');
+                if (typeof abrirModuloCentrosResultadoMeses === 'function') abrirModuloCentrosResultadoMeses();
+            } else if (tabCREl && tabCREl.classList.contains('bg-[#05604e]')) {
                 atualizarCorFundoMain('centros_resultado');
                 document.getElementById('moduloCentrosResultado').classList.remove('hidden');
                 if (typeof renderizarCentrosResultado === 'function') renderizarCentrosResultado();
@@ -9938,13 +10144,24 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             const linhasMes = obterDadosPlanilhaPorCompetencia(comp);
             if (!linhasMes || linhasMes.length === 0) return [];
 
-            // Usa os Centros e Contas selecionados na Justificativa Gestor
+            // Usa os Centros e Contas selecionados na Justificativa Gestor (ou o padrão ONA caso ainda não tenha aberto a aba)
             const temFiltroCentros = typeof centrosSelecionadosJust !== 'undefined' && centrosSelecionadosJust.size > 0;
             const temFiltroContas = typeof contasSelecionadasJust !== 'undefined' && contasSelecionadasJust.size > 0;
 
             const filtradas = linhasMes.filter(r => {
-                if (temFiltroCentros && !centrosSelecionadosJust.has(r.centro)) return false;
-                if (temFiltroContas && !contasSelecionadasJust.has(r.conta)) return false;
+                if (!r || !r.centro) return false;
+                if (temFiltroCentros) {
+                    if (!centrosSelecionadosJust.has(r.centro)) return false;
+                } else {
+                    const cLower = String(r.centro).toLowerCase();
+                    if (!CENTROS_PADRAO_UNIFICADOS_LOWER.some(u => cLower.includes(u) || u.includes(cLower))) return false;
+                }
+                if (temFiltroContas) {
+                    if (!contasSelecionadasJust.has(r.conta)) return false;
+                } else {
+                    const cod = String(r.conta || '');
+                    if (!CONTAS_PADRAO.some(p => cod.includes(p) || p.includes(cod))) return false;
+                }
                 return true;
             });
 
@@ -16750,6 +16967,8 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             }, 200);
         };
 
+
+
         function obterListaUnicaGestoresParaAutocomplete() {
             const mapa = new Map();
             Object.entries(gestores || {}).forEach(([, g]) => {
@@ -16941,6 +17160,9 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                     `;
                 }).join('');
 
+            const boxMeses = document.getElementById('detCRMesesBreakdown');
+            if (boxMeses) boxMeses.classList.add('hidden');
+
             const modal = document.getElementById('modalDetalheCentroResultado');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -16948,6 +17170,9 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
         };
 
         window.fecharModalDetalheCentroResultado = function () {
+            const boxMeses = document.getElementById('detCRMesesBreakdown');
+            if (boxMeses) boxMeses.classList.add('hidden');
+
             const modal = document.getElementById('modalDetalheCentroResultado');
             if (!modal) return;
             modal.classList.remove('modal-aberto');
@@ -16955,6 +17180,490 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }, 200);
+        };
+
+        // =========================================================
+        // MÓDULO 6: CENTROS DE RESULTADO MESES (SOMA DE MÚLTIPLOS MESES)
+        // =========================================================
+        let visaoCentrosResultadoMeses = 'GRUPOS'; // 'GRUPOS' | 'GESTORES' | 'CENTROS'
+        let mesesSelecionadosCRM = new Set();
+        let _crmInicializado = false;
+        let _crmCacheItensAtuais = [];
+
+        function obterCompetenciasOrdenadasParaCRM() {
+            const setComps = new Set();
+            try {
+                const repo = obterRepositorioCompetencias();
+                Object.keys(repo || {}).forEach(k => {
+                    if (k && repo[k] && Array.isArray(repo[k].data) && repo[k].data.length > 0) {
+                        setComps.add(k);
+                    }
+                });
+            } catch (e) { }
+            if (competenciaAtual && competenciaAtual !== 'TODAS' && competenciaAtual !== 'Vigente' && Array.isArray(rawExcelData) && rawExcelData.length > 0) {
+                setComps.add(competenciaAtual);
+            }
+            return Array.from(setComps).sort((a, b) => {
+                const [ma, ya] = String(a).split('/').map(Number);
+                const [mb, yb] = String(b).split('/').map(Number);
+                return ((ya || 0) * 100 + (ma || 0)) - ((yb || 0) * 100 + (mb || 0));
+            });
+        }
+
+        window.abrirModuloCentrosResultadoMeses = function () {
+            const disponiveis = obterCompetenciasOrdenadasParaCRM();
+            if (!_crmInicializado || mesesSelecionadosCRM.size === 0) {
+                disponiveis.forEach(c => mesesSelecionadosCRM.add(c));
+                _crmInicializado = true;
+            } else {
+                Array.from(mesesSelecionadosCRM).forEach(m => {
+                    if (!disponiveis.includes(m)) mesesSelecionadosCRM.delete(m);
+                });
+            }
+            renderizarPillsMesesCRM(disponiveis);
+            renderizarCentrosResultadoMeses();
+        };
+
+        function renderizarPillsMesesCRM(disponiveis) {
+            const cont = document.getElementById('crmListaMesesPills');
+            if (!cont) return;
+            if (!disponiveis || disponiveis.length === 0) {
+                cont.innerHTML = `<span class="text-xs text-slate-400 italic">Nenhum mês salvo no Repositório de Meses ainda. Importe ou salve planilhas mensais para juntar os meses aqui.</span>`;
+                return;
+            }
+            cont.innerHTML = disponiveis.map(comp => {
+                const ativo = mesesSelecionadosCRM.has(comp);
+                const cls = ativo
+                    ? 'bg-[#05604e] text-white border-[#05604e] shadow-xs'
+                    : 'bg-slate-50 text-slate-600 border-slate-300 hover:bg-slate-100';
+                const ico = ativo ? 'fa-square-check text-emerald-300' : 'fa-regular fa-square text-slate-400';
+                return `
+                    <button type="button" onclick="alternarMesCRM('${escH(comp)}')"
+                        class="px-3 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${cls}">
+                        <i class="fa-solid ${ico}"></i>
+                        <span>${escH(comp)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.alternarMesCRM = function (comp) {
+            if (mesesSelecionadosCRM.has(comp)) {
+                mesesSelecionadosCRM.delete(comp);
+            } else {
+                mesesSelecionadosCRM.add(comp);
+            }
+            renderizarPillsMesesCRM(obterCompetenciasOrdenadasParaCRM());
+            renderizarCentrosResultadoMeses();
+        };
+
+        window.selecionarTodosMesesCRM = function (selecionar) {
+            const disponiveis = obterCompetenciasOrdenadasParaCRM();
+            mesesSelecionadosCRM.clear();
+            if (selecionar) disponiveis.forEach(c => mesesSelecionadosCRM.add(c));
+            renderizarPillsMesesCRM(disponiveis);
+            renderizarCentrosResultadoMeses();
+        };
+
+        window.alternarVisaoCentrosResultadoMeses = function (novaVisao) {
+            visaoCentrosResultadoMeses = ['GRUPOS', 'GESTORES', 'CENTROS'].includes(novaVisao) ? novaVisao : 'GRUPOS';
+            const clsAtivo = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-[#05604e] text-white shadow-xs transition-all flex items-center gap-2 cursor-pointer';
+            const clsInativo = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-white transition-all flex items-center gap-2 cursor-pointer';
+            ['GRUPOS', 'GESTORES', 'CENTROS'].forEach(v => {
+                const btn = document.getElementById('btnVisaoCRM_' + v);
+                if (btn) btn.className = visaoCentrosResultadoMeses === v ? clsAtivo : clsInativo;
+            });
+            renderizarCentrosResultadoMeses();
+        };
+
+        function obterMapaConsolidadoMesesCRM(mesesLista) {
+            const mapaCentros = new Map();
+            mesesLista.forEach(comp => {
+                const linhas = obterDadosPlanilhaPorCompetencia(comp);
+                (linhas || []).forEach(r => {
+                    if (!r || !r.centro) return;
+                    const isRec = r.conta && String(r.conta).startsWith('3');
+                    if (isRec) return;
+                    const cNorm = normC(r.centro);
+                    if (!mapaCentros.has(cNorm)) {
+                        mapaCentros.set(cNorm, {
+                            centro: r.centro,
+                            orcado: 0,
+                            realizado: 0,
+                            porMes: new Map()
+                        });
+                    }
+                    const obj = mapaCentros.get(cNorm);
+                    const orc = Number(r.orcado) || 0;
+                    const real = Number(r.realizado) || 0;
+                    obj.orcado += orc;
+                    obj.realizado += real;
+                    if (!obj.porMes.has(comp)) obj.porMes.set(comp, { orcado: 0, realizado: 0 });
+                    const mObj = obj.porMes.get(comp);
+                    mObj.orcado += orc;
+                    mObj.realizado += real;
+                });
+            });
+            return mapaCentros;
+        }
+
+        window.renderizarCentrosResultadoMeses = function () {
+            const disponiveis = obterCompetenciasOrdenadasParaCRM();
+            const mesesAtivos = disponiveis.filter(m => mesesSelecionadosCRM.has(m));
+
+            const badge = document.getElementById('badgeMesesCRM');
+            if (badge) {
+                badge.innerHTML = mesesAtivos.length > 0
+                    ? `<i class="fa-solid fa-layer-group"></i> ${mesesAtivos.length} mês(es) selecionado(s)`
+                    : `<i class="fa-solid fa-triangle-exclamation"></i> Selecione ao menos 1 mês`;
+            }
+            const txtResumo = document.getElementById('crmResumoMesesTexto');
+            if (txtResumo) {
+                txtResumo.textContent = mesesAtivos.length > 0
+                    ? `Meses somados na análise: ${mesesAtivos.join(' + ')}`
+                    : 'Nenhum mês selecionado. Clique nos meses abaixo para somar os resultados.';
+            }
+
+            const mapaValores = obterMapaConsolidadoMesesCRM(mesesAtivos);
+            const termo = normalizarTexto(document.getElementById('inputBuscaCentrosResultadoMeses')?.value || '');
+            let itensCRM = [];
+
+            const somarMesesDoGrupo = (listaCentrosNomes) => {
+                return mesesAtivos.map(comp => {
+                    let mo = 0, mr = 0;
+                    listaCentrosNomes.forEach(nomeC => {
+                        const v = mapaValores.get(normC(nomeC));
+                        const mv = v && v.porMes.get(comp);
+                        if (mv) { mo += mv.orcado; mr += mv.realizado; }
+                    });
+                    return { comp, orcado: mo, realizado: mr };
+                });
+            };
+
+            if (visaoCentrosResultadoMeses === 'GRUPOS') {
+                const grupos = obterGruposCentrosResultado();
+                itensCRM = grupos.map(grp => {
+                    let orc = 0, real = 0;
+                    const detalhesCentros = (grp.centros || []).map(nomeC => {
+                        const v = mapaValores.get(normC(nomeC));
+                        const o = v ? v.orcado : 0;
+                        const rl = v ? v.realizado : 0;
+                        orc += o;
+                        real += rl;
+                        const gC = getGestor(nomeC);
+                        return {
+                            centro: v ? v.centro : nomeC,
+                            gestor: gC ? gC.nome : '-',
+                            orcado: o,
+                            realizado: rl
+                        };
+                    });
+                    return {
+                        id: grp.id,
+                        tipo: 'GRUPO',
+                        nome: grp.nome,
+                        gestorNome: grp.gestorNome || 'Não informado',
+                        gestorEmail: grp.gestorEmail || '',
+                        orcado: orc,
+                        realizado: real,
+                        variacao: real - orc,
+                        centros: detalhesCentros,
+                        porMes: somarMesesDoGrupo(grp.centros || [])
+                    };
+                });
+            } else if (visaoCentrosResultadoMeses === 'GESTORES') {
+                const mapaGestores = new Map();
+                const centrosParaListar = mapaValores.size > 0
+                    ? Array.from(mapaValores.values()).map(v => v.centro)
+                    : obterTodosCentrosDisponiveisParaCR();
+
+                centrosParaListar.forEach(nomeC => {
+                    const g = getGestor(nomeC);
+                    const chave = g
+                        ? (g.email ? `email:${normC(g.email)}` : `nome:${normC(g.nome)}`)
+                        : '__SEM_GESTOR__';
+                    if (!mapaGestores.has(chave)) {
+                        mapaGestores.set(chave, {
+                            id: chave,
+                            tipo: 'GESTOR',
+                            nome: g ? g.nome : 'Centros sem Gestor Cadastrado',
+                            gestorNome: g ? g.nome : 'Sem vínculo no Cadastro de Gestores',
+                            gestorEmail: g ? (g.email || '') : '',
+                            orcado: 0,
+                            realizado: 0,
+                            variacao: 0,
+                            centros: []
+                        });
+                    }
+                    const grpG = mapaGestores.get(chave);
+                    const v = mapaValores.get(normC(nomeC));
+                    const o = v ? v.orcado : 0;
+                    const rl = v ? v.realizado : 0;
+                    grpG.orcado += o;
+                    grpG.realizado += rl;
+                    grpG.variacao = grpG.realizado - grpG.orcado;
+                    grpG.centros.push({
+                        centro: v ? v.centro : nomeC,
+                        gestor: g ? g.nome : '-',
+                        orcado: o,
+                        realizado: rl
+                    });
+                });
+
+                itensCRM = Array.from(mapaGestores.values()).map(grpG => {
+                    grpG.porMes = somarMesesDoGrupo(grpG.centros.map(c => c.centro));
+                    return grpG;
+                }).sort((a, b) => {
+                    if (a.id === '__SEM_GESTOR__') return 1;
+                    if (b.id === '__SEM_GESTOR__') return -1;
+                    return b.realizado - a.realizado;
+                });
+            } else {
+                itensCRM = Array.from(mapaValores.values()).map(v => {
+                    const g = getGestor(v.centro);
+                    return {
+                        id: 'cc_' + normC(v.centro),
+                        tipo: 'CENTRO',
+                        nome: v.centro,
+                        gestorNome: g ? g.nome : 'Sem gestor cadastrado',
+                        gestorEmail: g ? (g.email || '') : '',
+                        orcado: v.orcado,
+                        realizado: v.realizado,
+                        variacao: v.realizado - v.orcado,
+                        centros: [{
+                            centro: v.centro,
+                            gestor: g ? g.nome : '-',
+                            orcado: v.orcado,
+                            realizado: v.realizado
+                        }],
+                        porMes: mesesAtivos.map(comp => {
+                            const mv = v.porMes.get(comp);
+                            return { comp, orcado: mv ? mv.orcado : 0, realizado: mv ? mv.realizado : 0 };
+                        })
+                    };
+                }).sort((a, b) => (b.variacao) - (a.variacao));
+            }
+
+            if (termo) {
+                itensCRM = itensCRM.filter(cr => {
+                    const hay = normalizarTexto(`${cr.nome} ${cr.gestorNome} ${cr.gestorEmail} ${cr.centros.map(c => c.centro).join(' ')}`);
+                    return hay.includes(termo);
+                });
+            }
+
+            _crmCacheItensAtuais = itensCRM;
+
+            let totOrc = 0, totReal = 0;
+            itensCRM.forEach(cr => {
+                totOrc += cr.orcado;
+                totReal += cr.realizado;
+            });
+            const totVar = totReal - totOrc;
+            const totPerc = totOrc > 0 ? (totReal / totOrc) * 100 : 0;
+
+            const elQtd = document.getElementById('crmResumoQtd');
+            const elSubQtd = document.getElementById('crmResumoSubQtd');
+            const elOrc = document.getElementById('crmResumoOrcado');
+            const elReal = document.getElementById('crmResumoRealizado');
+            const elVar = document.getElementById('crmResumoVariacao');
+            const elPerc = document.getElementById('crmResumoPerc');
+
+            if (elQtd) elQtd.textContent = itensCRM.length;
+            if (elSubQtd) {
+                elSubQtd.textContent = visaoCentrosResultadoMeses === 'GRUPOS'
+                    ? 'Grupos personalizados'
+                    : (visaoCentrosResultadoMeses === 'GESTORES' ? 'Gestores com centros' : 'Centros de custo');
+            }
+            if (elOrc) elOrc.textContent = formatMoeda(totOrc);
+            if (elReal) elReal.textContent = formatMoeda(totReal);
+            if (elVar) {
+                elVar.textContent = (totVar > 0 ? '+' : '') + formatMoeda(totVar);
+                elVar.className = `text-2xl font-extrabold mt-1 ${totVar > 0.01 ? 'text-rose-600' : 'text-emerald-600'}`;
+            }
+            if (elPerc) elPerc.textContent = `${totPerc.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% do orçado`;
+
+            const grid = document.getElementById('gridCentrosResultadoMeses');
+            if (!grid) return;
+
+            if (mesesAtivos.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-xs">
+                    Selecione pelo menos <strong>1 mês</strong> acima para visualizar o resultado consolidado.
+                </div>`;
+                return;
+            }
+
+            if (itensCRM.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-500 text-xs">
+                    Nenhum resultado encontrado para o filtro atual.
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = itensCRM.map(cr => {
+                const estourou = cr.variacao > 0.01;
+                const percConsumo = cr.orcado > 0 ? (cr.realizado / cr.orcado) * 100 : (cr.realizado > 0 ? 100 : 0);
+                const larguraBarra = Math.min(100, Math.max(0, percConsumo));
+                const corBarra = estourou ? 'bg-rose-500' : 'bg-emerald-500';
+                const corVar = estourou ? 'text-rose-600' : 'text-emerald-600';
+                const badgeStatus = estourou
+                    ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">Acima do Orçado</span>`
+                    : `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-200">Dentro do Orçado</span>`;
+
+                const tagQtd = cr.tipo === 'CENTRO'
+                    ? `${mesesAtivos.length} mês(es)`
+                    : `${cr.centros.length} centro(s) • ${mesesAtivos.length} mês(es)`;
+
+                return `
+                    <div onclick="abrirDetalheCentroResultadoMeses('${escH(cr.id)}')"
+                        class="bg-white rounded-2xl border border-slate-200 hover:border-[#00ab97] shadow-sm hover:shadow-md transition-all p-4 flex flex-col justify-between gap-3 cursor-pointer group">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-700">
+                                        ${tagQtd}
+                                    </span>
+                                    ${badgeStatus}
+                                </div>
+                                <h3 class="font-extrabold text-slate-800 text-sm group-hover:text-[#008f7e] transition-colors truncate">${escH(cr.nome)}</h3>
+                                <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                                    <i class="fa-regular fa-user mr-1 text-slate-400"></i>${escH(cr.gestorNome)}
+                                    ${cr.gestorEmail ? ` • <span class="font-mono text-[10px]">${escH(cr.gestorEmail)}</span>` : ''}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-xs">
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-semibold block">Orçado</span>
+                                <span class="font-bold text-slate-800">${formatMoeda(cr.orcado)}</span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-semibold block">Realizado</span>
+                                <span class="font-bold text-slate-800">${formatMoeda(cr.realizado)}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-[10px] text-slate-400 font-semibold block">Diferença</span>
+                                <span class="font-extrabold ${corVar}">${cr.variacao > 0 ? '+' : ''}${formatMoeda(cr.variacao)}</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="flex justify-between text-[10px] font-bold text-slate-500">
+                                <span>Consumo do Orçamento</span>
+                                <span class="${corVar}">${percConsumo.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full ${corBarra} rounded-full transition-all" style="width: ${larguraBarra}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.abrirDetalheCentroResultadoMeses = function (idCRM) {
+            const cr = _crmCacheItensAtuais.find(x => x.id === idCRM);
+            if (!cr) return;
+
+            const mesesSel = (cr.porMes || []).map(m => m.comp);
+            document.getElementById('badgeTipoDetalheCR').textContent =
+                cr.tipo === 'GRUPO' ? 'Grupo Personalizado (Meses)' : (cr.tipo === 'GESTOR' ? 'Visão por Gestor (Meses)' : 'Centro de Custo (Meses)');
+            document.getElementById('badgeMesDetalheCR').textContent = `Meses: ${mesesSel.join(' + ') || '--'}`;
+            document.getElementById('tituloDetalheCR').textContent = cr.nome;
+            document.getElementById('subtituloDetalheCR').textContent = `Gestor: ${cr.gestorNome}${cr.gestorEmail ? ' • ' + cr.gestorEmail : ''}`;
+
+            const diff = cr.variacao;
+            const perc = cr.orcado > 0 ? (cr.realizado / cr.orcado) * 100 : 0;
+
+            document.getElementById('detCROrcado').textContent = formatMoeda(cr.orcado);
+            document.getElementById('detCRRealizado').textContent = formatMoeda(cr.realizado);
+            const elVar = document.getElementById('detCRVariacao');
+            elVar.textContent = (diff > 0 ? '+' : '') + formatMoeda(diff);
+            elVar.className = `text-lg font-extrabold mt-1 ${diff > 0.01 ? 'text-rose-600' : 'text-emerald-600'}`;
+            const elPerc = document.getElementById('detCRPerc');
+            elPerc.textContent = `${perc.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+            elPerc.className = `text-lg font-extrabold mt-1 ${diff > 0.01 ? 'text-rose-600' : 'text-emerald-600'}`;
+            document.getElementById('detCRQtdCentros').textContent = `${cr.centros.length} centro(s) de custo`;
+
+            const boxMeses = document.getElementById('detCRMesesBreakdown');
+            const tbodyMeses = document.getElementById('tbodyDetalheCRMeses');
+            const qtdMesesEl = document.getElementById('detCRQtdMeses');
+            if (boxMeses && tbodyMeses) {
+                boxMeses.classList.remove('hidden');
+                if (qtdMesesEl) qtdMesesEl.textContent = `${(cr.porMes || []).length} mês(es)`;
+                tbodyMeses.innerHTML = (cr.porMes || []).map(m => {
+                    const md = m.realizado - m.orcado;
+                    const mp = m.orcado > 0 ? (m.realizado / m.orcado) * 100 : (m.realizado > 0 ? 100 : 0);
+                    const corMD = md > 0.01 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold';
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 font-bold text-slate-800">${escH(m.comp)}</td>
+                            <td class="p-2.5 text-right whitespace-nowrap">${formatMoeda(m.orcado)}</td>
+                            <td class="p-2.5 text-right whitespace-nowrap">${formatMoeda(m.realizado)}</td>
+                            <td class="p-2.5 text-right whitespace-nowrap ${corMD}">${md > 0 ? '+' : ''}${formatMoeda(md)}</td>
+                            <td class="p-2.5 text-right whitespace-nowrap font-semibold">${mp.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            const tbody = document.getElementById('tbodyDetalheCR');
+            tbody.innerHTML = cr.centros
+                .slice()
+                .sort((a, b) => (b.realizado - b.orcado) - (a.realizado - a.orcado))
+                .map(c => {
+                    const d = c.realizado - c.orcado;
+                    const p = c.orcado > 0 ? (c.realizado / c.orcado) * 100 : (c.realizado > 0 ? 100 : 0);
+                    const corD = d > 0.01 ? 'text-rose-600 font-bold' : 'text-emerald-600 font-bold';
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="p-2.5 font-bold text-slate-800">${escH(c.centro)}</td>
+                            <td class="p-2.5 text-slate-600">${escH(c.gestor)}</td>
+                            <td class="p-2.5 text-right whitespace-nowrap">${formatMoeda(c.orcado)}</td>
+                            <td class="p-2.5 text-right whitespace-nowrap">${formatMoeda(c.realizado)}</td>
+                            <td class="p-2.5 text-right whitespace-nowrap ${corD}">${d > 0 ? '+' : ''}${formatMoeda(d)}</td>
+                            <td class="p-2.5 text-right whitespace-nowrap font-semibold">${p.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%</td>
+                            <td class="p-2.5 text-center whitespace-nowrap">
+                                <button type="button" onclick="fecharModalDetalheCentroResultado(); abrirModalDetalhes('${escH(c.centro)}', false)"
+                                    class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-100 hover:bg-[#00ab97] text-slate-700 hover:text-white transition-colors cursor-pointer">
+                                    <i class="fa-solid fa-magnifying-glass-chart mr-1"></i> Abrir Contas
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+            const modal = document.getElementById('modalDetalheCentroResultado');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            requestAnimationFrame(() => { modal.classList.add('modal-aberto'); });
+        };
+
+        window.exportarCentrosResultadoMesesExcel = function () {
+            if (!window.XLSX) {
+                alert('Biblioteca Excel ainda não carregada.');
+                return;
+            }
+            if (!_crmCacheItensAtuais || _crmCacheItensAtuais.length === 0) {
+                alert('Não há dados consolidados para exportar.');
+                return;
+            }
+            const mesesSel = obterCompetenciasOrdenadasParaCRM().filter(m => mesesSelecionadosCRM.has(m));
+            const rows = _crmCacheItensAtuais.map(cr => ({
+                'Nome / Centro': cr.nome,
+                'Gestor': cr.gestorNome,
+                'E-mail': cr.gestorEmail || '',
+                'Meses Somados': mesesSel.join(', '),
+                'Qtd. Centros': cr.centros.length,
+                'Orçado Consolidado (R$)': Number(cr.orcado.toFixed(2)),
+                'Realizado Consolidado (R$)': Number(cr.realizado.toFixed(2)),
+                'Diferença (R$)': Number(cr.variacao.toFixed(2)),
+                'Consumo (%)': cr.orcado > 0 ? Number(((cr.realizado / cr.orcado) * 100).toFixed(1)) : 0
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Centros_Resultado_Meses');
+            XLSX.writeFile(wb, `Centros_Resultado_Meses_${visaoCentrosResultadoMeses}.xlsx`);
         };
 
         // =========================================================
@@ -16989,6 +17698,8 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                 modal.classList.remove('flex');
             }, 200);
         };
+
+
 
         window.baixarBackupCompletoSistema = function () {
             try {
@@ -17316,6 +18027,8 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             }, 200);
         };
 
+
+
         window.renderizarContadorDiasUteis = function () {
             const selM = document.getElementById('duSelectMes');
             const selA = document.getElementById('duSelectAno');
@@ -17479,6 +18192,8 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             }, 200);
         };
 
+
+
         window.alternarFeriadoPeloModalPendencias = function () {
             if (!_pendDUDataIsoAtual) return;
             fecharModalPendenciasDiaUtilONA();
@@ -17496,8 +18211,18 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             const mapaCentros = new Map();
             linhasMes.forEach(item => {
                 if (!item || !item.centro) return;
-                if (temFiltroCentros && !centrosSelecionadosJust.has(item.centro)) return;
-                if (temFiltroContas && !contasSelecionadasJust.has(item.conta)) return;
+                if (temFiltroCentros) {
+                    if (!centrosSelecionadosJust.has(item.centro)) return;
+                } else {
+                    const cLower = String(item.centro).toLowerCase();
+                    if (!CENTROS_PADRAO_UNIFICADOS_LOWER.some(u => cLower.includes(u) || u.includes(cLower))) return;
+                }
+                if (temFiltroContas) {
+                    if (!contasSelecionadasJust.has(item.conta)) return;
+                } else {
+                    const cod = String(item.conta || '');
+                    if (!CONTAS_PADRAO.some(p => cod.includes(p) || p.includes(cod))) return;
+                }
                 const isRec = item.conta && String(item.conta).startsWith('3');
                 if (isRec) return;
 
