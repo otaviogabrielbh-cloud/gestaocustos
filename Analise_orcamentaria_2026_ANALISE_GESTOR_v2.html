@@ -7097,6 +7097,24 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             });
             const isHierarchical = !hasCentroCol && hasClassificacaoCol;
 
+            // Pré-varredura da coluna Classificação do TASY para identificar todos os nós pais (contas sintéticas/totalizadoras)
+            const classifsPais = new Set();
+            if (hasClassificacaoCol) {
+                data.forEach(row => {
+                    const keys = Object.keys(row);
+                    const k = keys.find(key => {
+                        const nk = normalize(key);
+                        return ['classifica', 'class'].some(t => nk === t || nk.includes(t));
+                    });
+                    const c = k !== undefined ? String(row[k] || '').trim() : '';
+                    if (!c) return;
+                    const parts = c.split('.');
+                    for (let i = 1; i < parts.length; i++) {
+                        classifsPais.add(parts.slice(0, i).join('.'));
+                    }
+                });
+            }
+
             let centroAtual = '';
 
             return data.map(row => {
@@ -7114,9 +7132,9 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                 const desc = String(getCol(['descri', 'natureza'])).trim();
                 let centro = String(getCol(['centro', 'setor', 'unidade'])).trim();
                 const conta = String(getCol(['conta_contabil', 'codigo', 'conta', 'cd_conta'])).trim();
+                const classif = hasClassificacaoCol ? String(getCol(['classifica', 'class'])).trim() : '';
 
                 if (isHierarchical) {
-                    const classif = String(getCol(['classifica', 'class'])).trim();
                     const tokens = classif.split('.');
                     // Se for um nó pai de setor/centro (ex: 1.0, 1.0.003, 1.0.004.0001, etc.)
                     if (tokens.length >= 1 && tokens.length <= 4 && tokens.every(t => /^\d+$/.test(t))) {
@@ -7125,14 +7143,8 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
                     centro = centroAtual;
                 }
 
-                const normDesc = normalize(desc);
-                const normCentro = normalize(centro);
-
-                const isSintetico = (
-                    conta === '30000' || conta === '40000' || conta === '50000' || conta === '30059' ||
-                    normDesc === normCentro ||
-                    normDesc === 'custos' || normDesc === 'despesas' || normDesc === 'receitas' || normDesc === 'hmdcc'
-                );
+                const isParentInTree = Boolean(classif && classifsPais.has(classif));
+                const isSintetico = isParentInTree || ehContaSinteticaTasy(conta, desc, centro);
 
                 return {
                     descricao: desc,
@@ -9640,15 +9652,33 @@ Se este usuário tentar entrar novamente, precisará de nova autorização.`)) r
             return [];
         }
 
+        const CONTAS_SINTETICAS_TASY = new Set([
+            '30000', '30059', '40000', '40001', '40002', '40003', '40011', '40022',
+            '40029', '40031', '50000', '50001', '50002', '50003', '50011', '50019',
+            '50025', '50036', '50047', '50068'
+        ]);
+
+        function ehContaSinteticaTasy(conta, desc, centro) {
+            const c = String(conta || '').trim();
+            if (CONTAS_SINTETICAS_TASY.has(c)) return true;
+            const norm = s => String(s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const nd = norm(desc);
+            const nc = norm(centro);
+            if (nc && nd === nc) return true;
+            if (nd === 'custos' || nd === 'despesas' || nd === 'receitas' || nd === 'hmdcc') return true;
+            return false;
+        }
+
         function normalizarRegistroCompetencia(chave, item) {
             if (!item || typeof item !== 'object') return null;
             const partes = String(chave || item.chave || '').split('/');
             const mes = item.mes || partes[0] || '01';
             const ano = item.ano || partes[1] || '2026';
             const chaveNorm = `${String(mes).padStart(2, '0')}/${ano}`;
-            const dadosExpandidos = Array.isArray(item.data) && item.data.length > 0
+            const dadosBrutos = Array.isArray(item.data) && item.data.length > 0
                 ? item.data
                 : descompactarDadosCompetencia(item.dataCompact);
+            const dadosExpandidos = dadosBrutos.filter(r => r && r.centro && !ehContaSinteticaTasy(r.conta, r.descricao, r.centro));
             return {
                 chave: chaveNorm,
                 ano: String(ano),
